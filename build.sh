@@ -9,7 +9,7 @@ ID="com.vleineker.dock-gesture"
 CERT="dock-gesture local signing"
 
 mkdir -p "$ROOT/build"
-swiftc -O -import-objc-header "$ROOT/Sources/shim.h" "$ROOT/Sources/main.swift" -o "$BIN"
+swiftc -O -import-objc-header "$ROOT/Sources/shim.h" "$ROOT"/Sources/*.swift -o "$BIN"
 
 # A permissão de Acessibilidade fica presa à assinatura. Com o certificado
 # local (./make-signing-cert.sh) ela sobrevive a cada build; sem ele, a

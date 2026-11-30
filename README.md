@@ -1,32 +1,40 @@
 # dock-gesture
 
-Mostra a Dock escondida do macOS com um gesto no trackpad: por padrão, um
-toque duplo com um dedo, sem clicar. Também há dois dedos da borda
-esquerda para o centro, espelhando o gesto da borda direita que abre a
-Central de Notificações.
+Gestos no trackpad que disparam ações do macOS. O principal é mostrar a
+Dock escondida com um toque duplo de um dedo, sem clicar; também dá para
+ligar Mission Control, Mostrar a Mesa, Janelas do App e Apps.
 
-Um agente em Swift, sem Dock nem ícone, para macOS 14 ou superior. Dois
-arquivos de código, sem dependências, e compila direto com `swiftc`, sem
-Xcode.
+Um agente em Swift para macOS 14 ou superior, com um ícone na barra de
+menus e uma janela de ajustes no formato dos Ajustes do Trackpad. Sem
+dependências, e compila direto com `swiftc`, sem Xcode.
 
 ## Uso
 
-- Com a Dock em ocultamento automático, toque duas vezes no trackpad com
-  um dedo, sem clicar. A Dock aparece sem selecionar nenhum ícone.
-- Ela some quando o cursor sai dela, ou depois de 4 segundos se você não
-  for até ela.
-- Com mais de uma tela, a Dock aparece na tela onde está o cursor.
-- Com um app em tela cheia, a Dock também aparece, mas com o Finder
-  selecionado (veja Limitações).
+Clique no ícone de mão na barra de menus e escolha **Ajustes de
+Gestos…**. Cada linha é uma ação, com um menu para escolher o gesto que a
+dispara, como na aba "Mais gestos" dos Ajustes do Trackpad.
 
-Gestos, escolhidos no `./install.sh` (por exemplo, `./install.sh edge2`):
+Ações:
 
-- `dtap1` (padrão): toque duplo com um dedo, sem clique físico. Pensado
-  para "Tocar para clicar" desligado; com ele ligado, todo clique duplo
-  por toque também mostra a Dock.
-- `edge2`: dois dedos da borda esquerda para o centro.
-- `tap3`: toque rápido com três dedos.
-- `swipe4up`: quatro dedos para cima (conflita com o Mission Control).
+- **Mostrar a Dock** (padrão: tocar duas vezes com um dedo): revela a
+  Dock em ocultamento automático, sem selecionar nenhum ícone, na tela
+  onde está o cursor. Ela some quando o cursor sai dela, ou depois de 4
+  segundos se você não for até ela.
+- **Mission Control**, **Mostrar a Mesa**, **Janelas do App** e **Apps**
+  (padrão: desligadas).
+
+Gestos:
+
+- **Tocar duas vezes com um dedo**, sem clique físico. Pensado para
+  "Tocar para clicar" desligado; com ele ligado, todo clique duplo por
+  toque também dispara a ação.
+- **Deslizar da borda esquerda com dois dedos** até o centro, espelhando
+  o gesto da Central de Notificações na borda direita.
+- **Tocar com três dedos.**
+
+Cada gesto vale para uma ação só. Escolher um gesto já em uso desliga a
+outra ação. Os ajustes ficam em
+`~/Library/Preferences/com.vleineker.dock-gesture.plist`.
 
 ## Instalar
 
@@ -52,7 +60,8 @@ cria um certificado local nas Chaves de login, e com ele a permissão
 sobrevive a cada `./build.sh`. Sem o certificado, o binário é assinado
 ad-hoc, e cada build exige liberar a permissão de novo.
 
-Desinstalar: `./uninstall.sh`.
+"Sair do dock-gesture", no ícone da barra de menus, encerra o agente até
+o próximo login. Desinstalar: `./uninstall.sh`.
 
 ## Testar
 
@@ -61,11 +70,12 @@ Desinstalar: `./uninstall.sh`.
 build/dock-gesture --debug
 ```
 
-O `--debug` imprime `dock!` a cada gesto reconhecido. Para testar outro
-gesto, passe o modo: `build/dock-gesture edge2 --debug`. O agente instalado
-grava em `/tmp/dock-gesture.log`, inclusive cada vez que muda a Dock de
-tela. Para alargar a faixa que conta como borda esquerda (padrão: 12% da
-largura do trackpad), use `EDGE_LIMIT=0.18`.
+O `--debug` imprime cada gesto reconhecido e cada ação disparada. Com o
+agente já rodando, `build/dock-gesture --settings` só abre os ajustes
+dele. O agente instalado grava em `/tmp/dock-gesture.log`, inclusive
+cada vez que muda a Dock de tela. Para alargar a faixa que conta como
+borda esquerda (padrão: 12% da largura do trackpad), use
+`EDGE_LIMIT=0.18`.
 
 ## Como funciona
 
@@ -79,6 +89,8 @@ largura do trackpad), use `EDGE_LIMIT=0.18`.
   encosta na borda inferior da outra tela. O agente faz esse toque num
   trecho da borda que não encosta em outra tela e devolve o cursor ao
   lugar.
+- **Mission Control, Mesa e Janelas do App:** função privada
+  `CoreDockSendNotification`, a mesma que a Dock usa.
 - **Tela cheia:** ali o macOS ignora o ocultamento desligado. Se a Dock
   não aparecer em meio segundo, o agente usa `Ctrl+F3` ("Mover o foco
   para a Dock").
@@ -87,9 +99,9 @@ largura do trackpad), use `EDGE_LIMIT=0.18`.
 
 - Em tela cheia, a Dock aparece com o Finder selecionado, porque o
   `Ctrl+F3` foca o primeiro ícone.
-- No modo `edge2`, deslizar dois dedos na horizontal também é o gesto de
-  voltar página no Safari e no Finder. Desligue "Deslizar entre páginas"
-  nos ajustes do Trackpad se a volta de página atrapalhar.
+- Deslizar da borda esquerda com dois dedos também volta a página no
+  Safari e no Finder. Desligue "Deslizar entre páginas" nos ajustes do
+  Trackpad se isso atrapalhar.
 - Ao mudar a Dock de tela, o cursor dá um pulo rápido até a borda.
 - Funções privadas da Apple podem mudar numa atualização do macOS.
 - Testado com a Dock embaixo; Dock na lateral não foi testada.

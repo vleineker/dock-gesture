@@ -1,8 +1,8 @@
 # Contribuindo com o dock-gesture
 
-Obrigado pelo interesse. O dock-gesture é pequeno de propósito: um gesto,
-uma ação. Mudança boa é a que deixa o gesto mais confiável ou o código
-mais simples; gesto ou ação nova vale conversar numa issue antes.
+Obrigado pelo interesse. O dock-gesture é pequeno de propósito: poucos gestos
+e poucas ações. Mudança boa é a que deixa os gestos mais confiáveis ou o
+código mais simples; gesto ou ação nova vale conversar numa issue antes.
 
 ## Preparar a máquina
 
@@ -33,11 +33,15 @@ conferir uma mudança.
 ## Cuidados
 
 - Nada de dependência nova.
-- Toda chamada a framework privado fica em `Sources/main.swift`, carregada
-  com `dlopen`, e sai do jeito que entrou: o ocultamento da Dock sempre
-  volta ao estado original, inclusive se o agente for encerrado.
+- Chamadas a framework privado são carregadas com `dlopen` (toques em
+  `Sources/Touch.swift`, Dock em `Sources/Dock.swift` e
+  `Sources/Actions.swift`) e saem do jeito que entraram: o ocultamento da
+  Dock sempre volta ao estado original, inclusive se o agente for
+  encerrado.
 - Mudança que move o cursor ou simula teclas precisa dizer, no pull
   request, em qual layout de telas foi testada.
+- A janela de ajustes não usa `@State`: o macro não compila só com o
+  Command Line Tools. Estado de tela vai num `ObservableObject`.
 - Mensagens e documentação são em português do Brasil.
 
 ## Mandando uma mudança
