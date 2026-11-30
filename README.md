@@ -30,7 +30,13 @@ Gestos:
   toque também dispara a ação.
 - **Deslizar da borda esquerda com dois dedos** até o centro, espelhando
   o gesto da Central de Notificações na borda direita.
-- **Tocar com três dedos.**
+- **Deslizar da borda de baixo ou da borda de cima com dois dedos** até
+  o centro.
+- **Tocar com três dedos** ou **com quatro dedos.**
+
+Ficaram de fora gestos que já são do macOS: deslizar da borda direita
+(Central de Notificações), tocar duas vezes com dois dedos (zoom
+inteligente) e deslizar com três ou quatro dedos.
 
 Cada gesto vale para uma ação só. Escolher um gesto já em uso desliga a
 outra ação. Os ajustes ficam em
@@ -74,7 +80,7 @@ O `--debug` imprime cada gesto reconhecido e cada ação disparada. Com o
 agente já rodando, `build/dock-gesture --settings` só abre os ajustes
 dele. O agente instalado grava em `/tmp/dock-gesture.log`, inclusive
 cada vez que muda a Dock de tela. Para alargar a faixa que conta como
-borda esquerda (padrão: 12% da largura do trackpad), use
+borda (padrão: 12% do trackpad), use
 `EDGE_LIMIT=0.18`.
 
 ## Como funciona
@@ -101,7 +107,8 @@ borda esquerda (padrão: 12% da largura do trackpad), use
   `Ctrl+F3` foca o primeiro ícone.
 - Deslizar da borda esquerda com dois dedos também volta a página no
   Safari e no Finder. Desligue "Deslizar entre páginas" nos ajustes do
-  Trackpad se isso atrapalhar.
+  Trackpad se isso atrapalhar. Os gestos da borda de baixo e de cima
+  também rolam a página um pouco.
 - Ao mudar a Dock de tela, o cursor dá um pulo rápido até a borda.
 - Funções privadas da Apple podem mudar numa atualização do macOS.
 - Testado com a Dock embaixo; Dock na lateral não foi testada.

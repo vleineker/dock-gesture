@@ -2,14 +2,17 @@
 import AppKit
 
 enum GestureKind: String, CaseIterable, Identifiable {
-  case doubleTap1 = "dtap1", edge2, tap3
+  case doubleTap1 = "dtap1", edge2, edgeBottom2, edgeTop2, tap3, tap4
   var id: String { rawValue }
 
   var title: String {
     switch self {
     case .doubleTap1: "Tocar duas vezes com um dedo"
     case .edge2: "Deslizar da borda esquerda com dois dedos"
+    case .edgeBottom2: "Deslizar da borda de baixo com dois dedos"
+    case .edgeTop2: "Deslizar da borda de cima com dois dedos"
     case .tap3: "Tocar com três dedos"
+    case .tap4: "Tocar com quatro dedos"
     }
   }
 }

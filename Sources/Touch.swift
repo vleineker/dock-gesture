@@ -45,9 +45,10 @@ let touchCallback: MTCallback = { _, fingers, count, ts, _ in
     } else {
       lastTap = isTap1 ? (ts, g.startX, g.startY) : nil
     }
-    if g.active, !g.fired, !g.pressed, g.maxFingers == 3, ts - g.start < 0.3, g.moved < 0.03 {
-      if debug { print("gesto: tap3") }
-      fire(.tap3)
+    if g.active, !g.fired, !g.pressed, ts - g.start < 0.3, g.moved < 0.03,
+       let kind: GestureKind = g.maxFingers == 3 ? .tap3 : g.maxFingers == 4 ? .tap4 : nil {
+      if debug { print("gesto: \(kind.rawValue)") }
+      fire(kind)
     }
     g = Gesture()
     return 0
@@ -60,13 +61,20 @@ let touchCallback: MTCallback = { _, fingers, count, ts, _ in
   // Clique físico durante o toque: não conta como toque, senão o clique
   // duplo comum dispararia a ação.
   if CGEventSource.buttonState(.hidSystemState, button: .left) { g.pressed = true }
-  // 2 dedos que pousam na borda esquerda e deslizam para o centro,
-  // espelhando o gesto da Central de Notificações na borda direita.
-  if !g.fired, n == 2, g.maxFingers == 2, g.startX < edgeLimit,
-     x - g.startX > 0.12, abs(y - g.startY) < 0.12 {
-    g.fired = true
-    if debug { print(String(format: "gesto: edge2, início x=%.2f", g.startX)) }
-    fire(.edge2)
+  // 2 dedos que pousam numa borda e deslizam para o centro. A da esquerda
+  // espelha o gesto da Central de Notificações na borda direita. No
+  // trackpad, y = 0 é a borda de baixo, perto de quem usa.
+  if !g.fired, n == 2, g.maxFingers == 2 {
+    let dx = x - g.startX, dy = y - g.startY
+    var kind: GestureKind?
+    if g.startX < edgeLimit, dx > 0.12, abs(dy) < 0.12 { kind = .edge2 }
+    else if g.startY < edgeLimit, dy > 0.12, abs(dx) < 0.12 { kind = .edgeBottom2 }
+    else if g.startY > 1 - edgeLimit, dy < -0.12, abs(dx) < 0.12 { kind = .edgeTop2 }
+    if let kind {
+      g.fired = true
+      if debug { print(String(format: "gesto: \(kind.rawValue), início x=%.2f y=%.2f", g.startX, g.startY)) }
+      fire(kind)
+    }
   }
   return 0
 }
