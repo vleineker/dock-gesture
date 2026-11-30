@@ -1,6 +1,7 @@
 // dock-gesture: mostra a Dock com um gesto no trackpad.
-// Modos: "edge2" (2 dedos da borda esquerda para o centro, padrão),
-// "tap3" (toque com 3 dedos) e "swipe4up" (4 dedos para cima).
+// Modos: "dtap1" (toque duplo com 1 dedo, sem clique, padrão), "edge2" (2 dedos
+// da borda esquerda para o centro), "tap3" (toque com 3 dedos) e "swipe4up"
+// (4 dedos para cima).
 import Foundation
 import CoreGraphics
 import ApplicationServices
@@ -8,7 +9,7 @@ import AppKit
 
 setbuf(stdout, nil)
 var signalSources: [DispatchSourceSignal] = []
-let mode = CommandLine.arguments.dropFirst().first { !$0.hasPrefix("--") } ?? "edge2"
+let mode = CommandLine.arguments.dropFirst().first { !$0.hasPrefix("--") } ?? "dtap1"
 let debug = CommandLine.arguments.contains("--debug")
 
 typealias MTCallback = @convention(c) (Int32, UnsafeMutablePointer<MTFinger>?, Int32, Double, Int32) -> Int32
@@ -156,9 +157,11 @@ for sig in [SIGTERM, SIGINT] {
 // Estado do gesto (o callback roda numa thread do framework).
 struct Gesture {
   var start = 0.0, maxFingers = 0, startY: Float = 0, startX: Float = 0
-  var moved: Float = 0, fired = false, active = false
+  var moved: Float = 0, fired = false, active = false, pressed = false
 }
 var g = Gesture()
+// Último toque rápido com 1 dedo, para reconhecer o toque duplo.
+var lastTap: (end: Double, x: Float, y: Float)? = nil
 let lock = NSLock()
 // Até onde (0..1 da largura) conta como "borda esquerda" no início do gesto.
 let edgeLimit: Float = Float(ProcessInfo.processInfo.environment["EDGE_LIMIT"] ?? "") ?? 0.12
@@ -173,7 +176,18 @@ let callback: MTCallback = { _, fingers, count, ts, _ in
   let n = Int(count)
   lock.lock(); defer { lock.unlock() }
   if n == 0 {
-    // Fim do gesto: decide se foi um toque com 3 dedos.
+    // Fim do gesto: decide se foi um toque (sem clique físico).
+    let isTap1 = g.active && !g.pressed && g.maxFingers == 1 && ts - g.start < 0.2 && g.moved < 0.02
+    if mode == "dtap1" {
+      if isTap1, let last = lastTap, ts - last.end < 0.35,
+         abs(g.startX - last.x) + abs(g.startY - last.y) < 0.1 {
+        lastTap = nil
+        if debug { print("dtap1") }
+        DispatchQueue.main.async(execute: showDock)
+      } else {
+        lastTap = isTap1 ? (ts, g.startX, g.startY) : nil
+      }
+    }
     if mode == "tap3", g.active, !g.fired, g.maxFingers == 3, ts - g.start < 0.3, g.moved < 0.03 {
       DispatchQueue.main.async(execute: showDock)
     }
@@ -185,6 +199,9 @@ let callback: MTCallback = { _, fingers, count, ts, _ in
   if !g.active { g = Gesture(start: ts, maxFingers: n, startY: y, startX: x, active: true) }
   if n > g.maxFingers { g.maxFingers = n; g.startX = x; g.startY = y }
   g.moved = max(g.moved, abs(x - g.startX) + abs(y - g.startY))
+  // Clique físico durante o toque: não conta como toque, senão o clique
+  // duplo comum abriria a Dock.
+  if CGEventSource.buttonState(.hidSystemState, button: .left) { g.pressed = true }
   // 2 dedos que pousam na borda esquerda e deslizam para o centro,
   // espelhando o gesto da Central de Notificações na borda direita.
   if mode == "edge2", !g.fired, n == 2, g.maxFingers == 2, g.startX < edgeLimit,

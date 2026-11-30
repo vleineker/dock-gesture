@@ -1,12 +1,12 @@
 #!/bin/bash
 # Compila e instala o dock-gesture para abrir no login. Usage: ./install.sh [modo]
-# Modos: edge2 (padrão), tap3, swipe4up.
+# Modos: dtap1 (padrão), edge2, tap3, swipe4up.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 ID="com.vleineker.dock-gesture"
 PLIST="$HOME/Library/LaunchAgents/$ID.plist"
-MODE="${1:-edge2}"
+MODE="${1:-dtap1}"
 
 "$ROOT/build.sh"
 
