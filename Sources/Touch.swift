@@ -40,6 +40,9 @@ let touchCallback: MTCallback = { _, fingers, count, ts, _ in
   touchLock.lock(); defer { touchLock.unlock() }
   if n == 0 {
     // Fim do gesto: decide se foi um toque (sem clique físico).
+    if debug, g.active {
+      print(String(format: "fim: %d dedo(s), %.2f s, movimento %.3f%@", g.maxFingers, ts - g.start, g.moved, g.pressed ? ", com clique" : ""))
+    }
     let isTap1 = g.active && !g.pressed && g.maxFingers == 1 && ts - g.start < 0.2 && g.moved < 0.02
     if isTap1, let last = lastTap, ts - last.end < 0.35,
        abs(g.startX - last.x) + abs(g.startY - last.y) < 0.1 {
@@ -86,7 +89,9 @@ let touchCallback: MTCallback = { _, fingers, count, ts, _ in
   let (x, y) = centroid(f, n)
   if !g.active { g = Gesture(start: ts, maxFingers: n, startY: y, startX: x, active: true) }
   if n > g.maxFingers { g.maxFingers = n; g.startX = x; g.startY = y }
-  g.moved = max(g.moved, abs(x - g.startX) + abs(y - g.startY))
+  // Mede o movimento só com todos os dedos no trackpad: quando eles saem
+  // um de cada vez, o centro dos toques pula e pareceria um deslize.
+  if n == g.maxFingers { g.moved = max(g.moved, abs(x - g.startX) + abs(y - g.startY)) }
   // Clique físico durante o toque: não conta como toque, senão o clique
   // duplo comum dispararia a ação.
   if CGEventSource.buttonState(.hidSystemState, button: .left) { g.pressed = true }
