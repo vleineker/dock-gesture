@@ -33,6 +33,8 @@ Gestos:
 - **Deslizar da borda de baixo ou da borda de cima com dois dedos** até
   o centro.
 - **Tocar com três dedos** ou **com quatro dedos.**
+- **Tocar duas vezes com três dedos.** Com ele em uso, o toque simples
+  com três dedos espera 0,35 s para ver se vem um segundo toque.
 
 Ficaram de fora gestos que já são do macOS: deslizar da borda direita
 (Central de Notificações), tocar duas vezes com dois dedos (zoom

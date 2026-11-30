@@ -21,6 +21,10 @@ struct Gesture {
 var g = Gesture()
 // Último toque rápido com 1 dedo, para reconhecer o toque duplo.
 var lastTap: (end: Double, x: Float, y: Float)? = nil
+// Último toque com 3 dedos, e um contador que cancela o toque simples
+// adiado quando o segundo toque chega.
+var lastTap3: Double? = nil
+var tap3Gen = 0
 let touchLock = NSLock()
 // Até onde (0..1 da largura) conta como "borda esquerda" no início do gesto.
 let edgeLimit: Float = Float(ProcessInfo.processInfo.environment["EDGE_LIMIT"] ?? "") ?? 0.12
@@ -45,10 +49,35 @@ let touchCallback: MTCallback = { _, fingers, count, ts, _ in
     } else {
       lastTap = isTap1 ? (ts, g.startX, g.startY) : nil
     }
-    if g.active, !g.fired, !g.pressed, ts - g.start < 0.3, g.moved < 0.03,
-       let kind: GestureKind = g.maxFingers == 3 ? .tap3 : g.maxFingers == 4 ? .tap4 : nil {
-      if debug { print("gesto: \(kind.rawValue)") }
-      fire(kind)
+    let isTapN = g.active && !g.fired && !g.pressed && ts - g.start < 0.3 && g.moved < 0.03
+    if isTapN, g.maxFingers == 3 {
+      if let last = lastTap3, ts - last < 0.35 {
+        lastTap3 = nil; tap3Gen += 1
+        if debug { print("gesto: dtap3") }
+        fire(.doubleTap3)
+      } else {
+        lastTap3 = ts
+        // Com o toque duplo em uso, o simples espera para ver se vem outro.
+        if Settings.shared.action(for: .doubleTap3) == nil {
+          if debug { print("gesto: tap3") }
+          fire(.tap3)
+        } else {
+          tap3Gen += 1
+          let gen = tap3Gen
+          DispatchQueue.global().asyncAfter(deadline: .now() + 0.35) {
+            touchLock.lock(); defer { touchLock.unlock() }
+            guard tap3Gen == gen else { return }
+            if debug { print("gesto: tap3") }
+            fire(.tap3)
+          }
+        }
+      }
+    } else {
+      lastTap3 = nil
+      if isTapN, g.maxFingers == 4 {
+        if debug { print("gesto: tap4") }
+        fire(.tap4)
+      }
     }
     g = Gesture()
     return 0
