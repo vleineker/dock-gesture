@@ -1,14 +1,14 @@
-# dock-gesture
+<!-- markdownlint-disable MD033 MD041 -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/logo-dark.svg">
+  <img src="design/logo.svg" alt="dock-gesture" height="40">
+</picture>
+<!-- markdownlint-enable MD033 -->
 
-<!-- Pendente: logo "√dock" (design/logo.svg e design/logo-dark.svg), que
-sai do build-logo.py do repositório vleineker-site. Entra acima desta
-linha, no bloco <picture> de design/doc_identidade-aplicar_v1.md. -->
-
-Um app [vleineker](https://vleineker.com).
-
-Gestos no trackpad que disparam ações do macOS. O principal é mostrar a
-Dock escondida com um toque duplo de um dedo, sem clicar; também dá para
-ligar Mission Control, Mostrar a Mesa, Janelas do App e Apps.
+Um app [vleineker](https://vleineker.com). Gestos no trackpad que
+disparam ações do macOS. O principal é mostrar a Dock escondida com um
+toque duplo de um dedo, sem clicar; também dá para ligar Mission Control,
+Mostrar a Mesa, Janelas do App e Apps.
 
 Um agente em Swift para macOS 14 ou superior, com um ícone na barra de
 menus e uma janela de ajustes no formato dos Ajustes do Trackpad. Sem
