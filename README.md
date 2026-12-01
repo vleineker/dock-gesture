@@ -10,6 +10,13 @@ disparam ações do macOS. O principal é mostrar a Dock escondida com um
 toque duplo de um dedo, sem clicar; também dá para ligar Mission Control,
 Mostrar a Mesa, Janelas do App e Apps.
 
+**English:** dock-gesture is a macOS menu bar agent that triggers system
+actions from trackpad gestures, such as revealing the hidden Dock with a
+one-finger double tap. It requires macOS 14 or later and the Command Line
+Tools, and it installs by cloning this repository and running
+`./install.sh`. The rest of this README is written in Brazilian
+Portuguese.
+
 Um agente em Swift para macOS 14 ou superior, com um ícone na barra de
 menus e uma janela de ajustes no formato dos Ajustes do Trackpad. Sem
 dependências, e compila direto com `swiftc`, sem Xcode.
