@@ -24,7 +24,7 @@ cat > "$PLIST" <<PLIST
   <key>Label</key><string>$ID</string>
   <key>ProgramArguments</key>
   <array>
-    <string>$ROOT/build/dock-gesture</string>
+    <string>$ROOT/build/dock-gesture.app/Contents/MacOS/dock-gesture</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
@@ -34,4 +34,4 @@ cat > "$PLIST" <<PLIST
 </plist>
 PLIST
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Instalado no login. Se for a primeira vez, libere build/dock-gesture em Acessibilidade."
+echo "Instalado no login. Se for a primeira vez, libere build/dock-gesture.app em Acessibilidade."

@@ -23,7 +23,7 @@ build.
 
 ```bash
 ./build.sh
-build/dock-gesture --debug
+build/dock-gesture.app/Contents/MacOS/dock-gesture --debug
 ```
 
 Não há testes automáticos: o app depende do trackpad e da Dock de

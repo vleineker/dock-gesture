@@ -60,7 +60,7 @@ func dockNotification(_ name: String) { CoreDockSendNotification(name as CFStrin
 // O callback do trackpad roda noutra thread, então lê uma cópia sob trava.
 final class Settings: ObservableObject {
   static let shared = Settings()
-  private let defaults = UserDefaults(suiteName: "com.vleineker.dock-gesture")!
+  private let defaults = UserDefaults.standard
   private let lock = NSLock()
   private var byGesture: [GestureKind: Action] = [:]
 

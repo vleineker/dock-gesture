@@ -1,5 +1,11 @@
 # dock-gesture
 
+<!-- Pendente: logo "√dock" (design/logo.svg e design/logo-dark.svg), que
+sai do build-logo.py do repositório vleineker-site. Entra acima desta
+linha, no bloco <picture> de design/doc_identidade-aplicar_v1.md. -->
+
+Um app [vleineker](https://vleineker.com).
+
 Gestos no trackpad que disparam ações do macOS. O principal é mostrar a
 Dock escondida com um toque duplo de um dedo, sem clicar; também dá para
 ligar Mission Control, Mostrar a Mesa, Janelas do App e Apps.
@@ -56,17 +62,21 @@ cd dock-gesture
 ```
 
 O `install.sh` compila, instala o agente para abrir no login e o inicia.
-Depois, libere `build/dock-gesture` em **Ajustes do Sistema > Privacidade e
-Segurança > Acessibilidade** e reinicie o agente:
+Depois, libere `build/dock-gesture.app` em **Ajustes do Sistema >
+Privacidade e Segurança > Acessibilidade** e reinicie o agente:
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/com.vleineker.dock-gesture
 ```
 
-A permissão fica presa à assinatura do binário. O `make-signing-cert.sh`
+A permissão fica presa à assinatura do app. O `make-signing-cert.sh`
 cria um certificado local nas Chaves de login, e com ele a permissão
-sobrevive a cada `./build.sh`. Sem o certificado, o binário é assinado
+sobrevive a cada `./build.sh`. Sem o certificado, o app é assinado
 ad-hoc, e cada build exige liberar a permissão de novo.
+
+Vindo da v1.0, que era um binário solto: rode `./install.sh` de novo,
+libere `build/dock-gesture.app` em Acessibilidade e tire a entrada
+antiga da lista.
 
 "Sair do dock-gesture", no ícone da barra de menus, encerra o agente até
 o próximo login. Desinstalar: `./uninstall.sh`.
@@ -75,11 +85,11 @@ o próximo login. Desinstalar: `./uninstall.sh`.
 
 ```bash
 ./build.sh
-build/dock-gesture --debug
+build/dock-gesture.app/Contents/MacOS/dock-gesture --debug
 ```
 
 O `--debug` imprime cada gesto reconhecido e cada ação disparada. Com o
-agente já rodando, `build/dock-gesture --settings` só abre os ajustes
+agente já rodando, o mesmo comando com `--settings` só abre os ajustes
 dele. O agente instalado grava em `/tmp/dock-gesture.log`, inclusive
 cada vez que muda a Dock de tela. Para alargar a faixa que conta como
 borda (padrão: 12% do trackpad), use
@@ -102,6 +112,10 @@ borda (padrão: 12% do trackpad), use
 - **Tela cheia:** ali o macOS ignora o ocultamento desligado. Se a Dock
   não aparecer em meio segundo, o agente usa `Ctrl+F3` ("Mover o foco
   para a Dock").
+- **Aviso de versão nova:** ao abrir o menu ou os ajustes, no máximo uma
+  vez a cada 24 horas, o agente consulta a última release em
+  `api.github.com`. É o único acesso à rede, e nada é enviado além do
+  pedido.
 
 ## Limitações
 
