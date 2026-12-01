@@ -30,6 +30,12 @@ Não há testes automáticos: o app depende do trackpad e da Dock de
 verdade. O `--debug` imprime cada gesto reconhecido e é a forma de
 conferir uma mudança.
 
+O `./build.sh` só monta `build/dock-gesture.app`; ele não reinicia nem
+atualiza o agente instalado. Para testar com o agente de verdade,
+instalado para abrir no login, rode `./install.sh`: ele compila, copia o
+pacote novo para `~/Applications/dock-gesture.app` e reinicia o agente a
+partir de lá.
+
 ## Cuidados
 
 - Nada de dependência nova.

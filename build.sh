@@ -1,11 +1,10 @@
 #!/bin/bash
-# Monta build/dock-gesture.app e reinicia o app se ele estiver instalado.
-# Usage: ./build.sh
+# Monta build/dock-gesture.app. Não toca no agente instalado em
+# ~/Applications: isso é trabalho do ./install.sh. Usage: ./build.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 APP="$ROOT/build/dock-gesture.app"
-ID="com.vleineker.dock-gesture"
 CERT="dock-gesture local signing"
 
 rm -rf "$APP"
@@ -24,5 +23,4 @@ else
   codesign --force -s - "$APP"
 fi
 
-launchctl kickstart -k "gui/$(id -u)/$ID" 2>/dev/null || true
 echo "Built: $APP"

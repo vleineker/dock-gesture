@@ -6,6 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 ID="com.vleineker.dock-gesture"
 PLIST="$HOME/Library/LaunchAgents/$ID.plist"
+INSTALL_APP="$HOME/Applications/dock-gesture.app"
 
 "$ROOT/build.sh"
 
@@ -15,6 +16,13 @@ for _ in $(seq 50); do
   launchctl print "gui/$(id -u)/$ID" >/dev/null 2>&1 || break
   sleep 0.1
 done
+
+# Copia o pacote para fora do clone: apagar ou mover a pasta do repo depois
+# não pode quebrar o app instalado. O ditto preserva a assinatura.
+mkdir -p "$HOME/Applications"
+rm -rf "$INSTALL_APP"
+ditto "$ROOT/build/dock-gesture.app" "$INSTALL_APP"
+
 mkdir -p "$HOME/Library/LaunchAgents"
 cat > "$PLIST" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -24,7 +32,7 @@ cat > "$PLIST" <<PLIST
   <key>Label</key><string>$ID</string>
   <key>ProgramArguments</key>
   <array>
-    <string>$ROOT/build/dock-gesture.app/Contents/MacOS/dock-gesture</string>
+    <string>$INSTALL_APP/Contents/MacOS/dock-gesture</string>
   </array>
   <key>RunAtLoad</key><true/>
   <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
@@ -34,4 +42,4 @@ cat > "$PLIST" <<PLIST
 </plist>
 PLIST
 launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Instalado no login. Se for a primeira vez, libere build/dock-gesture.app em Acessibilidade."
+echo "Instalado no login. Se for a primeira vez, libere $INSTALL_APP em Acessibilidade."
