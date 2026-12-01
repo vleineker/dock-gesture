@@ -70,9 +70,11 @@ cd dock-gesture
 ./install.sh
 ```
 
-O `install.sh` compila, instala o agente para abrir no login e o inicia.
-Depois, libere `build/dock-gesture.app` em **Ajustes do Sistema >
-Privacidade e Segurança > Acessibilidade** e reinicie o agente:
+O `install.sh` compila, copia o pacote para `~/Applications/dock-gesture.app`,
+instala o agente para abrir no login a partir de lá e o inicia. Depois de
+instalado, apagar ou mover a pasta do clone não afeta o agente. Libere
+`~/Applications/dock-gesture.app` em **Ajustes do Sistema > Privacidade e
+Segurança > Acessibilidade** e reinicie o agente:
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/com.vleineker.dock-gesture
@@ -80,12 +82,14 @@ launchctl kickstart -k gui/$(id -u)/com.vleineker.dock-gesture
 
 A permissão fica presa à assinatura do app. O `make-signing-cert.sh`
 cria um certificado local nas Chaves de login, e com ele a permissão
-sobrevive a cada `./build.sh`. Sem o certificado, o app é assinado
-ad-hoc, e cada build exige liberar a permissão de novo.
+sobrevive a cada `./install.sh`. Sem o certificado, o app é assinado
+ad-hoc, e cada instalação exige liberar a permissão de novo.
 
-Vindo da v1.0, que era um binário solto: rode `./install.sh` de novo,
-libere `build/dock-gesture.app` em Acessibilidade e tire a entrada
-antiga da lista.
+Vindo da v1.0, que era um binário solto, ou da v1.1/v1.1.1, que
+instalavam a partir de `build/dock-gesture.app` dentro do clone: rode
+`./install.sh` de novo, libere `~/Applications/dock-gesture.app` em
+Acessibilidade e tire a entrada antiga (o binário solto ou
+`build/dock-gesture.app`) da lista.
 
 "Sair do dock-gesture", no ícone da barra de menus, encerra o agente até
 o próximo login. Desinstalar: `./uninstall.sh`.
@@ -103,6 +107,10 @@ dele. O agente instalado grava em `/tmp/dock-gesture.log`, inclusive
 cada vez que muda a Dock de tela. Para alargar a faixa que conta como
 borda (padrão: 12% do trackpad), use
 `EDGE_LIMIT=0.18`.
+
+O `./build.sh` só monta `build/dock-gesture.app`; ele não toca no agente
+instalado em `~/Applications`. Para atualizar o agente instalado, rode
+`./install.sh`.
 
 ## Como funciona
 
