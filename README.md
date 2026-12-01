@@ -26,8 +26,10 @@ Ações:
   Dock em ocultamento automático, sem selecionar nenhum ícone, na tela
   onde está o cursor. Ela some quando o cursor sai dela, ou depois de 4
   segundos se você não for até ela.
-- **Mission Control**, **Mostrar a Mesa**, **Janelas do App** e **Apps**
-  (padrão: desligadas).
+- **Mission Control**, **Mostrar a Mesa** e **Janelas do App** (padrão:
+  desligadas).
+- **Apps** (padrão: desligada): abre o Apps no macOS 26 ou superior e o
+  Launchpad no macOS 14 e 15.
 
 Gestos:
 

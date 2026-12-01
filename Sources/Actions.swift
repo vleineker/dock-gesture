@@ -42,8 +42,17 @@ enum Action: String, CaseIterable, Identifiable {
     case .desktop: dockNotification("com.apple.showdesktop.awake")
     case .appWindows: dockNotification("com.apple.expose.front.awake")
     case .apps:
+      // Apps.app só existe a partir do macOS 26; antes disso quem abre a mesma tela é o Launchpad.
+      let apps = "/System/Applications/Apps.app"
+      let launchpad = "/System/Applications/Launchpad.app"
+      let path = FileManager.default.fileExists(atPath: apps) ? apps
+        : FileManager.default.fileExists(atPath: launchpad) ? launchpad : nil
+      guard let path else {
+        print("ação Apps: nem Apps.app nem Launchpad.app encontrados")
+        return
+      }
       NSWorkspace.shared.openApplication(
-        at: URL(fileURLWithPath: "/System/Applications/Apps.app"),
+        at: URL(fileURLWithPath: path),
         configuration: NSWorkspace.OpenConfiguration())
     }
   }
