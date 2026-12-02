@@ -102,16 +102,21 @@ final class SettingsWindow {
   }
 }
 
-// Desenho de design/icon-menubar_v1.svg (grade de 24, em 18 pt): a barra da
-// Dock e o toque em contorno. Imagem template: o macOS pinta de uma cor só.
+// Desenho de design/icon-v2/icon-menubar_v2.svg (grade de 64, em 18 pt), com as
+// mesmas coordenadas: a barra da Dock e dois círculos sobrepostos, o de trás com
+// um vão recortado em volta do da frente. Imagem template: o macOS pinta de uma cor só.
 func menuBarIcon() -> NSImage {
   let image = NSImage(size: NSSize(width: 18, height: 18), flipped: true) { _ in
-    let t = NSAffineTransform(); t.scale(by: 18.0 / 24.0); t.concat()
+    let t = NSAffineTransform(); t.scale(by: 18.0 / 64.0); t.concat()
     NSColor.black.set()
-    NSRect(x: 3, y: 17, width: 18, height: 3.5).fill()
-    let touch = NSBezierPath(ovalIn: NSRect(x: 8.4, y: 4.9, width: 7.2, height: 7.2))
-    touch.lineWidth = 1.6
-    touch.stroke()
+    NSBezierPath(roundedRect: NSRect(x: 8, y: 46, width: 48, height: 8), xRadius: 1.5, yRadius: 1.5).fill()
+    NSBezierPath(ovalIn: NSRect(x: 18, y: 13, width: 18, height: 18)).fill()  // cx 27, cy 22, r 9
+    // Máscara do SVG: apaga um círculo de r 11 em volta do da frente para abrir o vão.
+    let context = NSGraphicsContext.current
+    context?.compositingOperation = .clear
+    NSBezierPath(ovalIn: NSRect(x: 26, y: 16, width: 22, height: 22)).fill()  // cx 37, cy 27, r 11
+    context?.compositingOperation = .sourceOver
+    NSBezierPath(ovalIn: NSRect(x: 29, y: 19, width: 16, height: 16)).fill()  // cx 37, cy 27, r 8
     return true
   }
   image.isTemplate = true
